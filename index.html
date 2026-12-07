@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: Распределительное свойство умножения (6 класс)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #1e40af;
+    --primary-hover: #1d4ed8;
+    --ok-bg: #f0fdf4;
+    --ok-border: #86efac;
+    --ok-text: #166534;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --warn-text: #92400e;
+    --err-bg: #fef2f2;
+    --err-border: #fca5a5;
+    --err-text: #991b1b;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 720px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .title-block h1 {
+    margin: 0 0 4px 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .title-block p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .session-box {
+    text-align: right;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+  }
+
+  .session-code {
+    font-family: monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 0.5px;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .tab-btn {
+    padding: 9px 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+
+  .tab-btn:hover {
+    background: #e2e8f0;
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+  }
+
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  @media (max-width: 520px) {
+    .stats-bar {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .stat-item span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .stat-item strong {
+    font-size: 1.15rem;
+    color: var(--text);
+  }
+
+  .task-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 22px 16px;
+    background: #ffffff;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .task-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #e2e8f0;
+  }
+
+  .attempt-badge {
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #f1f5f9;
+    color: var(--text);
+  }
+
+  .expression {
+    font-size: 1.55rem;
+    font-weight: 600;
+    margin: 18px 0 22px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+    font-size: 0.85em;
+    line-height: 1.1;
+  }
+
+  .frac .num {
+    border-bottom: 2px solid currentColor;
+    padding: 0 4px 2px 4px;
+  }
+
+  .frac .den {
+    padding: 2px 4px 0 4px;
+  }
+
+  .mixed {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .answer-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .answer-inputs {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  input[type="number"] {
+    width: 66px;
+    height: 40px;
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 600;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+  }
+
+  input[type="number"]:focus {
+    outline: 2px solid var(--primary);
+    border-color: var(--primary);
+  }
+
+  input[type="number"]:disabled {
+    background: #e2e8f0;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+  .frac-input-group {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .frac-line {
+    width: 72px;
+    height: 2px;
+    background: var(--text);
+  }
+
+  .input-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+
+  button.action-btn {
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s;
+  }
+
+  .btn-check {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-check:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+
+  .btn-check:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  .btn-next {
+    background: #0f766e;
+    color: #fff;
+  }
+
+  .btn-next:hover {
+    background: #115e59;
+  }
+
+  .feedback {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    display: none;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  .feedback.ok {
+    display: block;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    color: var(--ok-text);
+  }
+
+  .feedback.warn {
+    display: block;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-text);
+  }
+
+  .feedback.err {
+    display: block;
+    background: var(--err-bg);
+    border: 1px solid var(--err-border);
+    color: var(--err-text);
+  }
+
+  .footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn-reset {
+    background: #fff;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-reset:hover {
+    background: #fef2f2;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="title-block">
+      <h1>Распределительное свойство умножения</h1>
+      <p>Математика, 6 класс · Отработка навыков вычислений</p>
+    </div>
+    <div class="session-box">
+      <div>Код сеанса: <span class="session-code" id="sessionCode">---</span></div>
+      <div id="sessionTime" style="color: #64748b; font-size: 0.75rem;"></div>
+    </div>
+  </div>
+
+  <div class="tabs" id="modeTabs">
+    <button class="tab-btn active" data-mode="mix">Все приёмы (Микс)</button>
+    <button class="tab-btn" data-mode="expand">Раскрытие скобок</button>
+    <button class="tab-btn" data-mode="mixed_num">Смешанное на число</button>
+    <button class="tab-btn" data-mode="factor">Вынесение за скобки</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span>Решено примеров</span>
+      <strong id="statTotal">0</strong>
+    </div>
+    <div class="stat-item">
+      <span>С 1-й попытки (100%)</span>
+      <strong id="statFirst">0</strong>
+    </div>
+    <div class="stat-item">
+      <span>Набрано баллов</span>
+      <strong id="statPoints">0 / 0</strong>
+    </div>
+    <div class="stat-item">
+      <span>Качество (процент)</span>
+      <strong id="statPercent">0%</strong>
+    </div>
+  </div>
+
+  <div class="task-box">
+    <div class="task-meta">
+      <span id="taskTypeLabel">Тип: Все приёмы</span>
+      <span class="attempt-badge" id="attemptLabel">Попытка 1 из 3 (ценность: 100%)</span>
+    </div>
+
+    <div class="expression" id="expressionDisplay"></div>
+
+    <div class="answer-area">
+      <div class="answer-inputs">
+        <input type="number" id="inWhole" placeholder="Целая" aria-label="Целая часть">
+        <div class="frac-input-group">
+          <input type="number" id="inNum" placeholder="Числ." aria-label="Числитель">
+          <div class="frac-line"></div>
+          <input type="number" id="inDen" placeholder="Знам." aria-label="Знаменатель">
+        </div>
+      </div>
+    </div>
+    <div class="input-hint">Если ответ — целое число, заполни только левое поле. Если правильная дробь — только числитель и знаменатель.</div>
+
+    <div class="controls">
+      <button class="action-btn btn-check" id="btnCheck">Проверить ответ</button>
+      <button class="action-btn btn-next" id="btnNext">Следующий пример →</button>
+    </div>
+
+    <div class="feedback" id="feedbackBox"></div>
+  </div>
+
+  <div class="footer-bar">
+    <span>Шкала: 1-я попытка = 100%, 2-я = 60%, 3-я = 30%, далее = 0%.</span>
+    <button class="btn-reset" id="btnReset">Сбросить и завершить работу</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Генерация уникального кода сеанса (не сохраняется в localStorage)
+  function generateSessionCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let part1 = '';
+    let part2 = '';
+    for (let i = 0; i < 4; i++) {
+      part1 += chars.charAt(Math.floor(Math.random() * chars.length));
+      part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    return {
+      code: `${part1}-${part2}`,
+      time: `Старт: ${hh}:${mm}`
+    };
+  }
+
+  let session = generateSessionCode();
+  let currentMode = 'mix';
+  let currentTask = null;
+  let attemptsUsed = 0;
+  const maxAttempts = 3;
+  const weights = [100, 60, 30]; // Проценты за 1-ю, 2-ю и 3-ю попытку
+  let taskFinished = false;
+  let lastSubmittedSignature = null;
+
+  let stats = {
+    totalTasks: 0,
+    firstTryCount: 0,
+    earnedPercentSum: 0
+  };
+
+  // Математические утилиты
+  function gcd(a, b) {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b !== 0) {
+      let t = b;
+      b = a % b;
+      a = t;
+    }
+    return a;
+  }
+
+  function lcm(a, b) {
+    return (a * b) / gcd(a, b);
+  }
+
+  function simplify(n, d) {
+    if (n === 0) return { n: 0, d: 1 };
+    const g = gcd(n, d);
+    return { n: n / g, d: d / g };
+  }
+
+  function addFrac(f1, f2) {
+    return simplify(f1.n * f2.d + f2.n * f1.d, f1.d * f2.d);
+  }
+
+  function subFrac(f1, f2) {
+    return simplify(f1.n * f2.d - f2.n * f1.d, f1.d * f2.d);
+  }
+
+  function mulFrac(f1, f2) {
+    return simplify(f1.n * f2.n, f1.d * f2.d);
+  }
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  // HTML-отрисовка дробей
+  function renderFracHTML(n, d) {
+    return `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+  }
+
+  function renderMixedHTML(w, n, d) {
+    if (w === 0) return renderFracHTML(n, d);
+    if (n === 0) return `<span>${w}</span>`;
+    return `<span class="mixed"><span>${w}</span>${renderFracHTML(n, d)}</span>`;
+  }
+
+  // Генераторы трёх типов заданий
+  function genExpandTask() {
+    // (a/b ± c/d) * M, где M кратно b и d, чтобы красиво сокращалось
+    const dens = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15];
+    let d1 = pick(dens);
+    let d2 = pick(dens.filter(x => x !== d1));
+    let m = lcm(d1, d2);
+    if (m > 36) {
+      d1 = pick([2, 3, 4, 6]);
+      d2 = pick([3, 4, 6, 8, 12].filter(x => x !== d1));
+      m = lcm(d1, d2);
+    }
+    const mult = m * randInt(1, 2);
+    let n1 = randInt(1, d1 - 1);
+    while (gcd(n1, d1) !== 1) n1 = randInt(1, d1 - 1);
+    let n2 = randInt(1, d2 - 1);
+    while (gcd(n2, d2) !== 1) n2 = randInt(1, d2 - 1);
+
+    const isSub = Math.random() < 0.45;
+    let f1 = { n: n1, d: d1 };
+    let f2 = { n: n2, d: d2 };
+
+    // Если вычитание, следим чтобы результат был >= 0
+    if (isSub && f1.n * f2.d < f2.n * f1.d) {
+      [f1, f2] = [f2, f1];
+    }
+
+    const op = isSub ? '−' : '+';
+    const bracketHTML = `(${renderFracHTML(f1.n, f1.d)} ${op} ${renderFracHTML(f2.n, f2.d)})`;
+    const html = Math.random() < 0.5
+      ? `${bracketHTML} · ${mult}`
+      : `${mult} · ${bracketHTML}`;
+
+    const inside = isSub ? subFrac(f1, f2) : addFrac(f1, f2);
+    const ans = mulFrac(inside, { n: mult, d: 1 });
+
+    return {
+      typeLabel: 'Приём 1: Раскрытие скобок',
+      html: `${html} =`,
+      answer: ans
+    };
+  }
+
+  function genMixedNumTask() {
+    // (W + n/d) * M, где M кратно d (или сокращается с d)
+    const d = pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15]);
+    let n = randInt(1, d - 1);
+    while (gcd(n, d) !== 1) n = randInt(1, d - 1);
+    const w = randInt(2, 9);
+    const k = randInt(1, 3);
+    const m = d * k;
+
+    const mixedHTML = renderMixedHTML(w, n, d);
+    const html = Math.random() < 0.5
+      ? `${mixedHTML} · ${m}`
+      : `${m} · ${mixedHTML}`;
+
+    const totalFrac = { n: w * d + n, d: d };
+    const ans = mulFrac(totalFrac, { n: m, d: 1 });
+
+    return {
+      typeLabel: 'Приём 2: Умножение смешанного числа на натуральное',
+      html: `${html} =`,
+      answer: ans
+    };
+  }
+
+  function genFactorTask() {
+    // Common * A ± Common * B, где A ± B даёт целое число (или красивую дробь)
+    const dCommon = pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    let nCommon = randInt(1, dCommon - 1);
+    while (gcd(nCommon, dCommon) !== 1) nCommon = randInt(1, dCommon - 1);
+    const wCommon = randInt(1, 5);
+    const common = { n: wCommon * dCommon + nCommon, d: dCommon };
+
+    const dPart = pick([3, 4, 5, 6, 7, 8, 9, 10]);
+    let n1 = randInt(1, dPart - 1);
+    while (gcd(n1, dPart) !== 1) n1 = randInt(1, dPart - 1);
+
+    const isSub = Math.random() < 0.45;
+    let w1, w2, n2, op, resFactor;
+
+    if (!isSub) {
+      // Сложение: дробные части в сумме дают 1
+      n2 = dPart - n1;
+      w1 = randInt(1, 5);
+      w2 = randInt(1, 5);
+      op = '+';
+      resFactor = { n: w1 + w2 + 1, d: 1 };
+    } else {
+      // Вычитание: дробные части одинаковые, взаимно уничтожаются
+      n2 = n1;
+      w2 = randInt(1, 4);
+      w1 = w2 + randInt(1, 5);
+      op = '−';
+      resFactor = { n: w1 - w2, d: 1 };
+    }
+
+    const cHTML = renderMixedHTML(wCommon, nCommon, dCommon);
+    const p1HTML = renderMixedHTML(w1, n1, dPart);
+    const p2HTML = renderMixedHTML(w2, n2, dPart);
+
+    const html = `${cHTML} · ${p1HTML} ${op} ${cHTML} · ${p2HTML} =`;
+    const ans = mulFrac(common, resFactor);
+
+    return {
+      typeLabel: 'Приём 3: Вынесение общего множителя за скобки',
+      html: html,
+      answer: ans
+    };
+  }
+
+  function createTask() {
+    let mode = currentMode;
+    if (mode === 'mix') {
+      mode = pick(['expand', 'mixed_num', 'factor']);
+    }
+    if (mode === 'expand') return genExpandTask();
+    if (mode === 'mixed_num') return genMixedNumTask();
+    return genFactorTask();
+  }
+
+  // Элементы DOM
+  const elSessionCode = document.getElementById('sessionCode');
+  const elSessionTime = document.getElementById('sessionTime');
+  const elStatTotal = document.getElementById('statTotal');
+  const elStatFirst = document.getElementById('statFirst');
+  const elStatPoints = document.getElementById('statPoints');
+  const elStatPercent = document.getElementById('statPercent');
+  const elTaskType = document.getElementById('taskTypeLabel');
+  const elAttemptLabel = document.getElementById('attemptLabel');
+  const elExpression = document.getElementById('expressionDisplay');
+  const inWhole = document.getElementById('inWhole');
+  const inNum = document.getElementById('inNum');
+  const inDen = document.getElementById('inDen');
+  const btnCheck = document.getElementById('btnCheck');
+  const btnNext = document.getElementById('btnNext');
+  const btnReset = document.getElementById('btnReset');
+  const elFeedback = document.getElementById('feedbackBox');
+
+  function updateHeaderAndStats() {
+    elSessionCode.textContent = session.code;
+    elSessionTime.textContent = session.time;
+
+    elStatTotal.textContent = stats.totalTasks;
+    elStatFirst.textContent = stats.firstTryCount;
+    const maxPoints = stats.totalTasks * 100;
+    elStatPoints.textContent = `${stats.earnedPercentSum} / ${maxPoints}`;
+    const avgPercent = stats.totalTasks === 0
+      ? 0
+      : Math.round(stats.earnedPercentSum / stats.totalTasks);
+    elStatPercent.textContent = `${avgPercent}%`;
+  }
+
+  function updateAttemptBadge() {
+    if (taskFinished) {
+      elAttemptLabel.textContent = 'Пример завершён';
+      return;
+    }
+    const currentTry = attemptsUsed + 1;
+    const currentWeight = weights[attemptsUsed] || 0;
+    elAttemptLabel.textContent = `Попытка ${currentTry} из ${maxAttempts} (ценность: ${currentWeight}%)`;
+  }
+
+  function setInputsDisabled(state) {
+    inWhole.disabled = state;
+    inNum.disabled = state;
+    inDen.disabled = state;
+    btnCheck.disabled = state;
+  }
+
+  function loadNewTask() {
+    currentTask = createTask();
+    attemptsUsed = 0;
+    taskFinished = false;
+    lastSubmittedSignature = null;
+
+    elTaskType.textContent = currentTask.typeLabel;
+    elExpression.innerHTML = currentTask.html;
+
+    inWhole.value = '';
+    inNum.value = '';
+    inDen.value = '';
+    setInputsDisabled(false);
+
+    elFeedback.className = 'feedback';
+    elFeedback.style.display = 'none';
+    elFeedback.textContent = '';
+
+    updateAttemptBadge();
+    inWhole.focus();
+  }
+
+  function showFeedback(type, text) {
+    elFeedback.className = `feedback ${type}`;
+    elFeedback.textContent = text;
+    elFeedback.style.display = 'block';
+  }
+
+  function checkAnswer() {
+    if (taskFinished) return;
+
+    const rawW = inWhole.value.trim();
+    const rawN = inNum.value.trim();
+    const rawD = inDen.value.trim();
+
+    if (rawW === '' && rawN === '' && rawD === '') {
+      showFeedback('warn', 'Введи ответ перед проверкой.');
+      return;
+    }
+
+    if ((rawN !== '' && rawD === '') || (rawN === '' && rawD !== '')) {
+      showFeedback('warn', 'Для дроби нужно заполнить и числитель, и знаменатель.');
+      return;
+    }
+
+    const w = rawW === '' ? 0 : parseInt(rawW, 10);
+    const n = rawN === '' ? 0 : parseInt(rawN, 10);
+    const d = rawD === '' ? 1 : parseInt(rawD, 10);
+
+    if (isNaN(w) || isNaN(n) || isNaN(d)) {
+      showFeedback('warn', 'Используй только целые числа.');
+      return;
+    }
+
+    if (d <= 0) {
+      showFeedback('warn', 'Знаменатель должен быть натуральным числом (больше нуля).');
+      return;
+    }
+
+    if (w < 0 || n < 0) {
+      showFeedback('warn', 'В этих примерах ответ не может быть отрицательным.');
+      return;
+    }
+
+    // Защита от повторного нажатия с теми же числами (не тратит попытку)
+    const sig = `${w}|${n}|${d}`;
+    if (sig === lastSubmittedSignature) {
+      showFeedback('warn', 'Ты уже проверял этот вариант. Измени ответ.');
+      return;
+    }
+    lastSubmittedSignature = sig;
+
+    // Проверка математического равенства: (w * d + n) / d == ans.n / ans.d
+    const userTop = w * d + n;
+    const target = currentTask.answer;
+    const isMathematicallyEqual = (userTop * target.d === target.n * d);
+
+    // Проверка правильности формы записи (несократимая правильная дробь)
+    const isProperForm = (n === 0 && rawN === '' && rawD === '') || (n > 0 && n < d && gcd(n, d) === 1);
+
+    if (isMathematicallyEqual && isProperForm) {
+      const earned = weights[attemptsUsed];
+      stats.totalTasks += 1;
+      if (attemptsUsed === 0) stats.firstTryCount += 1;
+      stats.earnedPercentSum += earned;
+
+      taskFinished = true;
+      setInputsDisabled(true);
+      updateAttemptBadge();
+      updateHeaderAndStats();
+
+      if (attemptsUsed === 0) {
+        showFeedback('ok', 'Верно с первой попытки! Засчитано 100%.');
+      } else {
+        showFeedback('ok', `Верно! Ответ принят со ${attemptsUsed + 1}-й попытки. Засчитано ${earned}%.`);
+      }
+      return;
+    }
+
+    // Расходуем попытку
+    attemptsUsed += 1;
+
+    if (attemptsUsed >= maxAttempts) {
+      stats.totalTasks += 1;
+      // 0% за пример
+      taskFinished = true;
+      setInputsDisabled(true);
+      updateAttemptBadge();
+      updateHeaderAndStats();
+
+      if (isMathematicallyEqual && !isProperForm) {
+        showFeedback('err', 'Попытки исчерпаны (0%). Значение верное, но ответ не приведён к стандартному виду (нужно выделить целую часть и сократить дробь). Переходи к следующему примеру.');
+      } else {
+        showFeedback('err', 'Попытки исчерпаны. Перебор вариантов не засчитывается (0%). Переходи к следующему примеру.');
+      }
+      return;
+    }
+
+    // Ещё остались попытки — даём диагностическую подсказку без раскрытия ответа
+    updateAttemptBadge();
+    const nextWeight = weights[attemptsUsed];
+
+    if (isMathematicallyEqual && !isProperForm) {
+      if (n >= d) {
+        showFeedback('warn', `Значение верное, но из дроби не выделена целая часть! Исправь запись. Осталось попыток: ${maxAttempts - attemptsUsed} (ценность: ${nextWeight}%).`);
+      } else if (gcd(n, d) > 1) {
+        showFeedback('warn', `Значение верное, но дробь можно сократить! Сократи её. Осталось попыток: ${maxAttempts - attemptsUsed} (ценность: ${nextWeight}%).`);
+      } else if (n === 0 && rawN !== '') {
+        showFeedback('warn', `Если числитель равен 0, дробную часть писать не нужно — оставь только целое число. Осталось попыток: ${maxAttempts - attemptsUsed} (ценность: ${nextWeight}%).`);
+      }
+    } else {
+      showFeedback('err', `Неверно. Пересчитай аккуратно. Осталось попыток: ${maxAttempts - attemptsUsed} (ценность: ${nextWeight}%).`);
+    }
+  }
+
+  // Переключение вкладок режимов
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMode = btn.getAttribute('data-mode');
+      loadNewTask();
+    });
+  });
+
+  btnCheck.addEventListener('click', checkAnswer);
+  btnNext.addEventListener('click', loadNewTask);
+
+  // Обработка Enter в полях ввода
+  [inWhole, inNum, inDen].forEach(inp => {
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (taskFinished) {
+          loadNewTask();
+        } else {
+          checkAnswer();
+        }
+      }
+    });
+  });
+
+  // Кнопка полного сброса и завершения работы
+  btnReset.addEventListener('click', () => {
+    stats = {
+      totalTasks: 0,
+      firstTryCount: 0,
+      earnedPercentSum: 0
+    };
+    session = generateSessionCode();
+    updateHeaderAndStats();
+    loadNewTask();
+    showFeedback('warn', 'Сеанс завершён, статистика обнулена, выдан новый индивидуальный код.');
+  });
+
+  // Инициализация при запуске (никакого сохранения в localStorage — при закрытии/обновлении всё сбрасывается)
+  updateHeaderAndStats();
+  loadNewTask();
+})();
+</script>
+</body>
+</html>
